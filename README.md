@@ -38,10 +38,16 @@ Abre http://localhost:3000.
 2. Copia `Cloud name`, `API Key` y `API Secret` (Settings → API Keys) en `.env.local`.
 3. Las fotos se suben desde `/admin` directo a Cloudinary, con una firma que genera tu servidor. El `API Secret` nunca llega al navegador.
 
-### 3. Personal
+### 3. Asistente IA de la carta
+1. Crea una API key en [GroqCloud](https://console.groq.com/keys).
+2. Añade `GROQ_API_KEY=...` a `.env.local`. La clave se usa solo desde el servidor.
+3. Opcionalmente define `GROQ_MODEL`; por defecto se usa `openai/gpt-oss-20b`.
+4. El nivel gratuito de Groq tiene límites de solicitudes y tokens por modelo.
+
+### 4. Personal
 En `.env.local` define `AUTH_SECRET` (una frase larga) y un PIN por puesto: `PIN_ADMIN`, `PIN_CAJA`, `PIN_COCINA`, `PIN_MESERO`. **Cámbialos antes de usar la app en el local.** Se entra desde `/login`. El administrador puede abrir todas las pantallas.
 
-### 4. Mesas y QR
+### 5. Mesas y QR
 Entra a `/admin` → **Mesas y QR**, elige cuántas mesas tienes e imprime los códigos. Cada QR apunta a la dirección desde la que abriste el panel, así que imprímelos cuando ya tengas tu dominio definitivo (por ejemplo en Vercel).
 
 ## Estructura
@@ -51,7 +57,7 @@ app/
   mesa/[numero]/     Menú y pedido del cliente (destino del QR)
   pedido/[token]/    Ticket con código, total y estado en vivo
   caja/ cocina/ mesero/ admin/   Pantallas del personal (con PIN)
-  api/               Endpoints (menú, pedidos, staff, admin, QR, login)
+  api/               Endpoints (menú, pedidos, asistente, staff, admin, QR, login)
 lib/
   data.js            Toda la lógica y las consultas SQL
   auth.js            Sesión del personal (cookie firmada)
@@ -68,7 +74,7 @@ scripts/setup-db.mjs Prepara la base de datos
 - **Códigos cortos** (`A-23`) únicos solo entre pedidos activos. El cliente usa un token largo en su URL, así que nadie puede ver el pedido de otro.
 - **Anti-abuso básico:** máximo 3 pedidos sin pagar por mesa y vencimiento automático. Si el local recibe tráfico público, agrega un límite de peticiones por IP (por ejemplo con Vercel Firewall).
 
-## Sugerencias de "extras" (primer paso de la IA)
+## Sugerencias automáticas de extras
 
 `lib/data.js → sugerencias()` propone:
 1. Lo que otros clientes pidieron **junto** con los productos del carrito (co-ocurrencia en pedidos ya pagados).
@@ -78,6 +84,5 @@ Cada línea guarda `sugerido = true` cuando el cliente aceptó una sugerencia, a
 
 ## Siguientes pasos
 
-- Asistente conversacional (API de Claude con el menú como contexto).
 - Cobro automático con Yape mediante una pasarela (Culqi o Izipay), usando un webhook que marque el pedido como `pagado`.
 - Reportes de ventas por hora y por plato.

@@ -22,6 +22,7 @@ function Menu() {
   const [error, setError] = useState('')
   const [subiendo, setSubiendo] = useState(false)
   const [guardando, setGuardando] = useState(false)
+  const [eliminando, setEliminando] = useState(null)
 
   const cargar = useCallback(async () => {
     try {
@@ -107,6 +108,23 @@ function Menu() {
     }
   }
 
+  async function eliminar(p) {
+    if (!window.confirm(`¿Eliminar «${p.nombre}»? Si ya aparece en pedidos anteriores, se conservará oculto para mantener el historial.`)) return
+    setError('')
+    setEliminando(p.id)
+    try {
+      const resultado = await pedir(`/api/admin/productos/${p.id}`, { method: 'DELETE' })
+      if (resultado.archivado) {
+        setError(`«${p.nombre}» tiene pedidos anteriores. Se ocultó del menú y se conservó para el historial.`)
+      }
+      await cargar()
+    } catch (e) {
+      setError(e.message)
+    } finally {
+      setEliminando(null)
+    }
+  }
+
   return (
     <div>
       <div className="row between" style={{ marginBottom: 14 }}>
@@ -174,8 +192,9 @@ function Menu() {
             <strong>{p.nombre}</strong>
             <div className="muted small">{p.categoria} · {soles(p.precio)}{p.disponible ? '' : ' · Oculto'}</div>
           </div>
-          <button className="btn chico" onClick={() => setForm({ ...p, precio: String(p.precio), descripcion: p.descripcion || '', imagen_url: p.imagen_url || '' })}>Editar</button>
-          <button className="btn chico" onClick={() => alternar(p)}>{p.disponible ? 'Ocultar' : 'Mostrar'}</button>
+          <button className="btn chico" disabled={eliminando === p.id} onClick={() => setForm({ ...p, precio: String(p.precio), descripcion: p.descripcion || '', imagen_url: p.imagen_url || '' })}>Editar</button>
+          <button className="btn chico" disabled={eliminando === p.id} onClick={() => alternar(p)}>{p.disponible ? 'Ocultar' : 'Mostrar'}</button>
+          <button className="btn chico peligro" disabled={eliminando === p.id} onClick={() => eliminar(p)}>{eliminando === p.id ? 'Eliminando…' : 'Eliminar'}</button>
         </div>
       ))}
     </div>

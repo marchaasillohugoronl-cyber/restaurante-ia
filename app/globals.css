@@ -273,6 +273,9 @@ textarea.input { min-height: 70px; resize: vertical; }
 .pestanas .btn[aria-pressed='true'] { background: var(--tinta); color: #fff; }
 .fila-producto { display: flex; gap: 12px; align-items: center; padding: 10px; background: #fff; border: 1px solid var(--borde); border-radius: 12px; margin-bottom: 8px; }
 .fila-producto.oculto { opacity: 0.55; }
+.fila-producto { flex-wrap: wrap; }
+.fila-producto .grow { flex: 1 1 140px; }
+.btn.peligro { color: #9f2929; border-color: #d9aaaa; }
 .fila-producto .mini { width: 52px; height: 52px; border-radius: 8px; object-fit: cover; background: #ece9dd; display: grid; place-items: center; font-size: 1.5rem; flex: none; }
 .formulario { background: #fff; border: 2px solid var(--tinta); border-radius: var(--radio); padding: 16px; margin-bottom: 18px; }
 .formulario .dos { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }

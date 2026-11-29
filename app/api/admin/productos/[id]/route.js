@@ -8,3 +8,8 @@ export const PATCH = ruta(['admin'], async (request, { params }) => {
   await db().actualizarProducto(id, await leerJson(request))
   return json({ ok: true })
 })
+
+export const DELETE = ruta(['admin'], async (_request, { params }) => {
+  const { id } = await params
+  return json(await db().eliminarProducto(id))
+})
