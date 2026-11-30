@@ -36,7 +36,11 @@ function Listo({ p, onEntregar, ocupado }) {
 
 export default function MeseroClient() {
   const { data, error, recargar } = usePolling('/api/staff/pedidos?vista=mesero', 3000)
+  const { data: solicitudesLimpieza, error: errorLimpieza, recargar: recargarLimpiezas } = usePolling('/api/mesero/limpiezas', 5000)
   const [ocupado, setOcupado] = useState(null)
+  const [mesaMarcando, setMesaMarcando] = useState(null)
+  const [errorAccionLimpieza, setErrorAccionLimpieza] = useState('')
+  const [confirmacionLimpieza, setConfirmacionLimpieza] = useState('')
 
   const listos = (data || []).filter((p) => p.estado === 'listo')
   const enCocina = (data || []).filter((p) => p.estado === 'en_preparacion')
@@ -48,9 +52,55 @@ export default function MeseroClient() {
     setOcupado(null)
   }
 
+  async function marcarLimpia(numero) {
+    setMesaMarcando(numero)
+    setErrorAccionLimpieza('')
+    setConfirmacionLimpieza('')
+    try {
+      const r = await fetch('/api/mesero/limpiezas', {
+        method: 'PATCH',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ numero }),
+      })
+      const cuerpo = await r.json().catch(() => ({}))
+      if (!r.ok) throw new Error(cuerpo.error || 'No se pudo actualizar la mesa.')
+      await recargarLimpiezas()
+      setConfirmacionLimpieza(`Mesa ${numero} limpia y libre.`)
+    } catch (e) {
+      setErrorAccionLimpieza(e instanceof Error ? e.message : 'No se pudo actualizar la mesa.')
+    } finally {
+      setMesaMarcando(null)
+    }
+  }
+
   return (
     <main className="personal">
-      <BarraPersonal rol="mesero" titulo="Mesero" subtitulo="Revisa que el pedido esté completo y llévalo a la mesa." error={error} />
+      <BarraPersonal rol="mesero" titulo="Mesero" subtitulo="Revisa pedidos y avisos de limpieza de Caja." error={error || errorLimpieza} />
+      {confirmacionLimpieza && <p className="confirmacion-limpieza" role="status">{confirmacionLimpieza}</p>}
+
+      {(solicitudesLimpieza || []).length > 0 && (
+        <section className="notificaciones-limpieza" aria-labelledby="titulo-limpiezas" aria-live="polite">
+          <div className="seccion-titulo">
+            <h2 id="titulo-limpiezas">Limpieza solicitada por Caja</h2>
+            <span className="etiqueta espera">{solicitudesLimpieza.length}</span>
+          </div>
+          <div className="avisos-limpieza">
+            {errorAccionLimpieza && <p className="aviso" role="alert">{errorAccionLimpieza}</p>}
+            {solicitudesLimpieza.map(({ numero }) => (
+              <article className="aviso-limpieza" key={numero}>
+                <span className="aviso-limpieza-icono" aria-hidden="true">🧹</span>
+                <div>
+                  <strong>Mesa {numero}</strong>
+                  <p>Caja pidió limpiar esta mesa. Al terminar, márcala como limpia para dejarla libre.</p>
+                </div>
+                <button className="btn ok chico" disabled={mesaMarcando === numero} onClick={() => marcarLimpia(numero)}>
+                  {mesaMarcando === numero ? 'Actualizando…' : 'Marcar limpia'}
+                </button>
+              </article>
+            ))}
+          </div>
+        </section>
+      )}
 
       <div className="seccion-titulo">
         <h2>Listos para llevar</h2>

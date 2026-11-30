@@ -292,34 +292,38 @@ export default function MesaClient({ mesa }) {
             Mesa {mesa}. Pagas en caja antes de que lo preparemos.
           </div>
         )}
-        <button className="btn chico" onClick={() => setVista('menu')}>Seguir eligiendo</button>
+        <button className={styles.seguirEligiendo} onClick={() => setVista('menu')}>Seguir eligiendo</button>
         <h1 style={{ margin: '16px 0 6px' }}>Tu pedido · Mesa: {mesa}</h1>
 
         {lineas.length === 0 && <p className="vacio" style={{ marginTop: 24 }}>Tu pedido está vacío. Vuelve a la carta para elegir algo rico.</p>}
         <div style={{ marginTop: 12 }}>
           {lineas.map((l) => (
             <div className="resumen-linea" key={l.id}>
-              <div>
-                <strong>{l.nombre}</strong>
-                <div className="muted small">{soles(l.precio)} c/u</div>
+              <div className={styles.resumenProducto}>
+                <div className={styles.resumenFoto}><Imagen plato={l} tamano={64} /></div>
+                <div className={styles.resumenTexto}>
+                  <strong>{l.nombre}</strong>
+                  <div className="muted small">{soles(l.precio)} c/u</div>
+                </div>
               </div>
-              <div className="row">
+              <div className={`row ${styles.resumenCantidad}`}>
                 <Contador cantidad={l.cantidad} nombre={l.nombre} onMas={() => sumar(l.id)} onMenos={() => restar(l.id)} />
-                <strong style={{ minWidth: 70, textAlign: 'right' }}>{soles(l.precio * l.cantidad)}</strong>
+                <strong className={styles.resumenImporte}>{soles(l.precio * l.cantidad)}</strong>
               </div>
             </div>
           ))}
         </div>
 
-        {sugeridos.filter((s) => !carrito[s.id]).slice(0, 2).map((s) => (
-          <div className="sugerencia" key={s.id} style={{ marginTop: 14 }}>
+        {sugeridos.filter((s) => !carrito[s.id]).slice(0, 1).map((s) => (
+          <div className="sugerencia" key={s.id}>
             <div className={styles.sugerenciaFoto}><Imagen plato={s} tamano={160} /></div>
             <div className={styles.sugerenciaInfo}>
-              <strong>¿Te agregamos {s.nombre}?</strong>
+              <span className={styles.sugerenciaEtiqueta}>Sugerencia</span>
+              <strong>{s.nombre}</strong>
               <div className="muted small">{s.motivo}</div>
-              <div className="row between">
+              <div className={styles.sugerenciaAcciones}>
                 <span className="precio">{soles(s.precio)}</span>
-                <button className="btn chico aji" onClick={() => sumar(s.id, true)}>Agregar</button>
+                <button className={`btn chico aji ${styles.botonSugerencia}`} onClick={() => sumar(s.id, true)}>Agregar</button>
               </div>
             </div>
           </div>
@@ -403,11 +407,12 @@ export default function MesaClient({ mesa }) {
               <div className={styles.carruselAcciones}>
                 <strong>{soles(platoDestacado.precio)}</strong>
                 <button
+                  id="accion-carrusel"
                   type="button"
-                  disabled={(carrito[platoDestacado.id]?.cantidad || 0) >= 20}
-                  onClick={() => sumar(platoDestacado.id)}
+                  aria-label={`Ver ${platoDestacado.nombre} y agregarlo al pedido`}
+                  onClick={(evento) => abrirDetalle(platoDestacado, evento)}
                 >
-                  {(carrito[platoDestacado.id]?.cantidad || 0) >= 20 ? 'Límite alcanzado' : <>Agregar <span aria-hidden="true">+</span></>}
+                  <>Agregar <span aria-hidden="true">+</span></>
                 </button>
               </div>
             </div>
@@ -430,11 +435,7 @@ export default function MesaClient({ mesa }) {
               >
                 <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true"><path d="m9 18 6-6-6-6" /></svg>
               </button>
-              {destacados.length > 5 ? (
-                <div className={styles.carruselContador} aria-live="polite" aria-label={`Producto ${slideActivo + 1} de ${destacados.length}`}>
-                  {String(slideActivo + 1).padStart(2, '0')} <span>/</span> {String(destacados.length).padStart(2, '0')}
-                </div>
-              ) : (
+              {destacados.length <= 5 && (
                 <div className={styles.carruselPuntos} aria-label="Elegir producto destacado">
                   {destacados.map((destacado, indice) => (
                     <button
@@ -489,17 +490,24 @@ export default function MesaClient({ mesa }) {
           <div className={`${styles.lista} ${vistaProductos === 'cuadricula' ? styles.listaCuadricula : styles.listaLineal}`}>
             {platos.map((p) => (
               <article className="plato" key={p.id}>
-                <button id={`foto-plato-${p.id}`} className={styles.abrirFoto} onClick={(e) => abrirDetalle(p, e)} aria-label={`Ver detalle de ${p.nombre}`}><Imagen plato={p} /></button>
+                <button id={`foto-plato-${p.id}`} className={styles.abrirFoto} onClick={(e) => abrirDetalle(p, e)} aria-label={`Ver detalle de ${p.nombre}`}>
+                  <Imagen plato={p} />
+                  <span className={styles.categoriaFoto}>{p.categoria}</span>
+                </button>
                 <div className="info">
                   <h3><button id={`nombre-plato-${p.id}`} className={styles.nombrePlato} onClick={(e) => abrirDetalle(p, e)}>{p.nombre}</button></h3>
+                  {p.descripcion && <p className={styles.descripcionPlato}>{p.descripcion}</p>}
                   <div className="pie">
-                    <button className={styles.agregarPrecio} disabled={(carrito[p.id]?.cantidad || 0) >= 20} onClick={() => sumar(p.id)} aria-label={`Agregar ${p.nombre}, ${soles(p.precio)}`}>
-                      <span aria-hidden="true">+</span><strong>{soles(p.precio)}</strong>
-                    </button>
-                    {carrito[p.id]?.cantidad > 0 && <div className={styles.cantidadLista}>
-                      <button onClick={() => restar(p.id)} aria-label={`Quitar uno de ${p.nombre}`}>−</button>
-                      <span aria-live="polite" aria-label={`${carrito[p.id].cantidad} en tu pedido`}>{carrito[p.id].cantidad}</span>
-                    </div>}
+                    <strong className={styles.precioProducto}>{soles(p.precio)}</strong>
+                    <div className={styles.controlesProducto}>
+                      {carrito[p.id]?.cantidad > 0 && <>
+                        <button className={styles.quitarProducto} onClick={() => restar(p.id)} aria-label={`Quitar uno de ${p.nombre}`}>−</button>
+                        <span className={styles.cantidadProducto} aria-live="polite" aria-label={`${carrito[p.id].cantidad} en tu pedido`}>{carrito[p.id].cantidad}</span>
+                      </>}
+                      <button className={styles.agregarPrecio} disabled={(carrito[p.id]?.cantidad || 0) >= 20} onClick={() => sumar(p.id)} aria-label={`Agregar ${p.nombre}, ${soles(p.precio)}`}>
+                        <span aria-hidden="true">+</span>
+                      </button>
+                    </div>
                   </div>
                 </div>
               </article>
@@ -513,12 +521,12 @@ export default function MesaClient({ mesa }) {
           <header className={styles.asistenteCabecera}>
             <div>
               <strong id="titulo-asistente">Asistente IA</strong>
-              <span>Recomendaciones de la carta</span>
+              <span>Te ayudo a elegir algo rico</span>
             </div>
             <button type="button" className={styles.cerrarAsistente} aria-label="Cerrar asistente" onClick={() => setAsistenteAbierto(false)}>×</button>
           </header>
           <div className={styles.chatMensajes} aria-live="polite" aria-relevant="additions text">
-            {conversacionIA.length === 0 && <p className={styles.bienvenidaIA}>¡Hola! Puedo ayudarte a elegir entre los platos disponibles. ¿Qué se te antoja?</p>}
+            {conversacionIA.length === 0 && <p className={styles.bienvenidaIA}>¡Hola! ¿Qué se te antoja hoy? Te ayudo a elegir algo rico de la carta.</p>}
             {conversacionIA.map((mensaje, indice) => (
               <p key={`${mensaje.role}-${indice}`} className={mensaje.role === 'user' ? styles.mensajeCliente : styles.mensajeAsistente}>{mensaje.content}</p>
             ))}
@@ -526,7 +534,7 @@ export default function MesaClient({ mesa }) {
           </div>
           {conversacionIA.length === 0 && (
             <div className={styles.iniciosIA}>
-              <p>Empieza con una opción:</p>
+              <p>¿Cómo te ayudo hoy?</p>
               <div className={styles.preguntasIA} role="group" aria-label="Inicios de conversación">
                 <button
                   type="button"
@@ -557,7 +565,7 @@ export default function MesaClient({ mesa }) {
           )}
           {errorIA && <p className={styles.errorAsistente} role="alert">{errorIA}</p>}
           <form className={styles.formularioIA} onSubmit={(evento) => { evento.preventDefault(); enviarConsulta() }}>
-            <input aria-label="Escribe tu consulta" maxLength={700} placeholder="Pregúntame por la carta…" value={entradaIA} onChange={(evento) => setEntradaIA(evento.target.value)} disabled={enviandoIA} />
+            <input aria-label="Escribe tu consulta" maxLength={700} placeholder="¿Qué se te antoja?" value={entradaIA} onChange={(evento) => setEntradaIA(evento.target.value)} disabled={enviandoIA} />
             <button type="submit" disabled={enviandoIA || !entradaIA.trim()} aria-label="Enviar consulta">Enviar</button>
           </form>
         </section>
@@ -569,7 +577,7 @@ export default function MesaClient({ mesa }) {
           <span>Carta</span>
         </button>
         <button type="button" aria-expanded={asistenteAbierto} onClick={() => setAsistenteAbierto(!asistenteAbierto)}>
-          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" aria-hidden="true"><path d="M12 3v3m0 12v3m9-9h-3M6 12H3m15.36-6.36-2.12 2.12M7.76 16.24l-2.12 2.12m12.72 0-2.12-2.12M7.76 7.76 5.64 5.64"/><circle cx="12" cy="12" r="4"/></svg>
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M5 14a4 4 0 0 1 1.6-7.7A5.8 5.8 0 0 1 17 5.9a4 4 0 0 1 1.5 7.5V17H5v-3Z"/><path d="M5 14h13M7 17v4h10v-4M7 21h10"/></svg>
           <span>Asistente IA</span>
         </button>
         <button type="button" onClick={() => { setAsistenteAbierto(false); setVista('resumen') }}>

@@ -49,6 +49,20 @@ where not exists (
   select 1 from productos p where lower(p.nombre) = lower(v.nombre)
 );
 
+insert into productos (nombre, descripcion, categoria, precio)
+select v.nombre, v.descripcion, v.categoria, v.precio
+from (values
+  ('Picarones', 'Aros de zapallo y camote fritos con miel de chancaca', 'Postres', 12.00),
+  ('Mazamorra morada', 'Mazamorra casera de maíz morado con fruta y canela', 'Postres', 8.00),
+  ('Torta tres leches', 'Bizcocho húmedo con tres leches y crema ligera', 'Postres', 14.00),
+  ('Inca Kola 500 ml', 'Gaseosa helada sabor original, botella personal de 500 ml', 'Bebidas', 5.00),
+  ('Coca-Cola 500 ml', 'Gaseosa helada, botella personal de 500 ml', 'Bebidas', 5.00),
+  ('Sprite 500 ml', 'Gaseosa lima-limón, botella personal de 500 ml', 'Bebidas', 5.00)
+) as v(nombre, descripcion, categoria, precio)
+where not exists (
+  select 1 from productos p where lower(p.nombre) = lower(v.nombre)
+);
+
 update productos p
 set imagen_url = coalesce(p.imagen_url, v.imagen_url)
 from (values
@@ -71,7 +85,33 @@ from (values
   ('Emoliente', '/platos/emoliente.svg'),
   ('Agua mineral', '/platos/agua-mineral.svg'),
   ('Café pasado', '/platos/cafe-pasado.svg'),
-  ('Limonada frozen', '/platos/limonada-frozen.svg')
+  ('Limonada frozen', '/platos/limonada-frozen.svg'),
+  ('Picarones', '/platos/picarones.svg'),
+  ('Mazamorra morada', '/platos/mazamorra-morada.svg'),
+  ('Torta tres leches', '/platos/torta-tres-leches.svg'),
+  ('Inca Kola 500 ml', '/platos/inca-kola-500.svg'),
+  ('Coca-Cola 500 ml', '/platos/coca-cola-500.svg'),
+  ('Sprite 500 ml', '/platos/sprite-500.svg')
 ) as v(nombre, imagen_url)
 where lower(p.nombre) = lower(v.nombre)
   and p.imagen_url is null;
+
+insert into productos (nombre, descripcion, categoria, precio)
+select v.nombre, v.descripcion, v.categoria, v.precio
+from (values
+  ('Causa limeña de pollo', 'Papa amarilla prensada con limón y ají, rellena de pollo', 'Entradas', 16.00),
+  ('Seco de res con frejoles', 'Guiso de res al culantro con frejoles y arroz', 'Platos de fondo', 28.00),
+  ('Tallarín verde con bistec', 'Pasta en salsa de albahaca y espinaca con bistec', 'Platos de fondo', 26.00),
+  ('Pollo broaster con papas', 'Pollo crocante acompañado de papas fritas y ensalada', 'Platos de fondo', 21.00),
+  ('Chicharrón de pescado', 'Pescado crocante con yuca, sarza criolla y limón', 'Entradas', 28.00),
+  ('Arroz tapado', 'Arroz sazonado relleno de carne molida y huevo', 'Platos de fondo', 22.00),
+  ('Kola Inglesa 500 ml', 'Gaseosa sabor fresa, botella personal de 500 ml', 'Bebidas', 5.00),
+  ('Fanta Naranja 500 ml', 'Gaseosa sabor naranja, botella personal de 500 ml', 'Bebidas', 5.00),
+  ('Fanta Uva 500 ml', 'Gaseosa sabor uva, botella personal de 500 ml', 'Bebidas', 5.00),
+  ('Pepsi 500 ml', 'Gaseosa sabor cola, botella personal de 500 ml', 'Bebidas', 5.00),
+  ('Guaraná 500 ml', 'Gaseosa sabor guaraná, botella personal de 500 ml', 'Bebidas', 5.00),
+  ('Kola Real 500 ml', 'Gaseosa sabor cola, botella personal de 500 ml', 'Bebidas', 4.50)
+) as v(nombre, descripcion, categoria, precio)
+where not exists (
+  select 1 from productos p where lower(p.nombre) = lower(v.nombre)
+);
