@@ -9,6 +9,13 @@ export const POST = ruta(null, async (request) => {
     await new Promise((r) => setTimeout(r, 500)) // frena los intentos al azar
     return json({ error: 'PIN incorrecto' }, 401)
   }
-  await crearSesion(rol)
+  try {
+    await crearSesion(rol)
+  } catch (e) {
+    if (e instanceof Error && e.message.includes('AUTH_SECRET')) {
+      return json({ error: 'La sesión no está configurada. Define AUTH_SECRET con al menos 16 caracteres en el entorno del servidor.' }, 500)
+    }
+    throw e
+  }
   return json({ ok: true, rol })
 })

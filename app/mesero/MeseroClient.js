@@ -50,7 +50,7 @@ export default function MeseroClient() {
 
   return (
     <main className="personal">
-      <BarraPersonal titulo="Mesero" subtitulo="Revisa que el pedido esté completo y llévalo a la mesa." error={error} />
+      <BarraPersonal rol="mesero" titulo="Mesero" subtitulo="Revisa que el pedido esté completo y llévalo a la mesa." error={error} />
 
       <div className="seccion-titulo">
         <h2>Listos para llevar</h2>

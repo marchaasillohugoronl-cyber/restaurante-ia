@@ -126,10 +126,26 @@ export default function MesaClient({ mesa }) {
 
   const destacados = useMemo(() => {
     const productos = menu || []
-    return [
-      ...productos.filter((producto) => producto.imagen_url),
-      ...productos.filter((producto) => !producto.imagen_url),
-    ].slice(0, 3)
+    const conImagen = productos.filter((producto) => producto.imagen_url)
+    if (!conImagen.length) return productos.slice(0, 3)
+
+    const grupos = new Map()
+    for (const producto of conImagen) {
+      if (!grupos.has(producto.categoria)) grupos.set(producto.categoria, [])
+      grupos.get(producto.categoria).push(producto)
+    }
+    const ordenados = []
+    for (let indice = 0; ordenados.length < conImagen.length; indice++) {
+      let agregados = false
+      for (const productosCategoria of grupos.values()) {
+        if (productosCategoria[indice]) {
+          ordenados.push(productosCategoria[indice])
+          agregados = true
+        }
+      }
+      if (!agregados) break
+    }
+    return ordenados
   }, [menu])
   const platoDestacado = destacados[slideActivo] || destacados[0]
 
@@ -369,7 +385,7 @@ export default function MesaClient({ mesa }) {
       </header>
 
       {menu?.length > 0 && !categoriaActiva && !busqueda.trim() && platoDestacado && (
-        <section className={styles.carrusel} aria-label="Platos destacados de la carta">
+        <section className={styles.carrusel} aria-label="Productos destacados de la carta">
           <div className={styles.carruselSlide} aria-live="polite">
             <button
               id="foto-carrusel"
@@ -401,7 +417,7 @@ export default function MesaClient({ mesa }) {
               <button
                 type="button"
                 className={`${styles.carruselFlecha} ${styles.carruselAnterior}`}
-                aria-label="Plato destacado anterior"
+                aria-label="Producto destacado anterior"
                 onClick={() => setSlideActivo((actual) => (actual - 1 + destacados.length) % destacados.length)}
               >
                 <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true"><path d="m15 18-6-6 6-6" /></svg>
@@ -409,22 +425,28 @@ export default function MesaClient({ mesa }) {
               <button
                 type="button"
                 className={`${styles.carruselFlecha} ${styles.carruselSiguiente}`}
-                aria-label="Siguiente plato destacado"
+                aria-label="Siguiente producto destacado"
                 onClick={() => setSlideActivo((actual) => (actual + 1) % destacados.length)}
               >
                 <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true"><path d="m9 18 6-6-6-6" /></svg>
               </button>
-              <div className={styles.carruselPuntos} aria-label="Elegir plato destacado">
-                {destacados.map((destacado, indice) => (
-                  <button
-                    key={destacado.id}
-                    type="button"
-                    aria-label={`Mostrar ${destacado.nombre}`}
-                    aria-pressed={slideActivo === indice}
-                    onClick={() => setSlideActivo(indice)}
-                  />
-                ))}
-              </div>
+              {destacados.length > 5 ? (
+                <div className={styles.carruselContador} aria-live="polite" aria-label={`Producto ${slideActivo + 1} de ${destacados.length}`}>
+                  {String(slideActivo + 1).padStart(2, '0')} <span>/</span> {String(destacados.length).padStart(2, '0')}
+                </div>
+              ) : (
+                <div className={styles.carruselPuntos} aria-label="Elegir producto destacado">
+                  {destacados.map((destacado, indice) => (
+                    <button
+                      key={destacado.id}
+                      type="button"
+                      aria-label={`Mostrar ${destacado.nombre}`}
+                      aria-pressed={slideActivo === indice}
+                      onClick={() => setSlideActivo(indice)}
+                    />
+                  ))}
+                </div>
+              )}
             </>
           )}
         </section>

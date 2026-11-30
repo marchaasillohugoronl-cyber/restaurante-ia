@@ -1,8 +1,12 @@
 'use client'
 
-export default function BarraPersonal({ titulo, subtitulo, error }) {
+export default function BarraPersonal({ titulo, subtitulo, error, rol }) {
   async function salir() {
-    await fetch('/api/logout', { method: 'POST' })
+    await fetch('/api/logout', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ rol }),
+    })
     window.location.href = '/login'
   }
 

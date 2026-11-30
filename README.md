@@ -10,7 +10,7 @@ Cada mesa tiene un QR. El cliente elige sus platos desde el celular, recibe un *
 2. Al confirmar recibe un código (ej. `A-23`) y el total. El pedido queda en `pendiente_pago`.
 3. En **caja** (`/caja`) el cajero busca el código, cobra (efectivo, Yape o tarjeta) y marca "Cobrado". El pedido pasa a `pagado`.
 4. En **cocina** (`/cocina`) aparecen solo los pedidos pagados: `Empezar a preparar`, luego `Marcar como listo`.
-5. En **mesero** (`/mesero`) el mesero revisa cada plato en el pase y marca `Entregado`.
+5. En **mesero** (`/mesero`) el mesero revisa cada plato en el pase y marca `Entregado`. El cliente puede calificar el pedido con estrellas desde su enlace.
 6. Si el cliente no paga en 15 minutos, el pedido se cancela solo. También puede cancelarlo él mismo antes de pagar.
 
 Estados: `pendiente_pago → pagado → en_preparacion → listo → entregado` (o `cancelado`).
@@ -47,10 +47,12 @@ Abre http://localhost:3000.
 ### 4. Personal
 En `.env.local` define `AUTH_SECRET` (una frase larga) y un PIN por puesto: `PIN_ADMIN`, `PIN_CAJA`, `PIN_COCINA`, `PIN_MESERO`. **Cámbialos antes de usar la app en el local.** Se entra desde `/login`. El administrador puede abrir todas las pantallas.
 
+Cada puesto conserva su sesión por separado, así puedes abrir Caja, Cocina y Mesero en distintas ventanas del mismo navegador. Salir de un puesto no cierra las otras sesiones.
+
 ### 5. Mesas y QR
 Entra a `/admin` → **Mesas y QR**, elige cuántas mesas tienes e imprime los códigos. Cada QR apunta a la dirección desde la que abriste el panel, así que imprímelos cuando ya tengas tu dominio definitivo (por ejemplo en Vercel).
 
-En `/caja` también se muestran los QR y el estado de cada mesa. Cuando el cajero confirma que el cliente se retiró, solicita la limpieza; cuando el personal confirma que terminó, libera la mesa. Para habilitar este estado en una base de datos existente, vuelve a ejecutar `npm run db:setup`.
+En `/caja` también se muestran los QR y el estado de cada mesa. Cuando el cajero confirma que el cliente se retiró, solicita la limpieza; cuando el personal confirma que terminó, libera la mesa. Para habilitar el estado de mesas y las calificaciones en una base de datos existente, vuelve a ejecutar `npm run db:setup`.
 
 ## Estructura
 

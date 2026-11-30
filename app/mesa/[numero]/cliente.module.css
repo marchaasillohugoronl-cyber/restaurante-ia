@@ -330,6 +330,8 @@
 .carruselPuntos { position: absolute; z-index: 3; right: 0; bottom: 13px; left: 0; display: flex; justify-content: center; gap: 7px; }
 .carruselPuntos button { width: 8px; height: 8px; padding: 0; border: 0; border-radius: 999px; background: #ffffffa0; transition: width .18s ease, background-color .18s ease; }
 .carruselPuntos button[aria-pressed='true'] { width: 22px; background: var(--rocoto); }
+.carruselContador { position: absolute; z-index: 3; right: 14px; bottom: 12px; min-width: 58px; padding: 5px 9px; border: 1px solid #ffffff55; border-radius: 999px; background: #090a08b8; color: #fff; font-size: .72rem; font-variant-numeric: tabular-nums; font-weight: 750; text-align: center; }
+.carruselContador span { padding: 0 3px; color: #ffffffa6; }
 @media (max-width: 380px) {
   .carrusel { min-height: 230px; }
   .carruselContenido { padding-right: 42px; padding-left: 42px; }

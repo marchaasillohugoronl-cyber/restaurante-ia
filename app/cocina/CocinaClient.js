@@ -88,7 +88,7 @@ export default function CocinaClient() {
   return (
     <div className="tema-cocina">
       <main className="personal">
-        <BarraPersonal titulo="Cocina" subtitulo="Solo aparecen pedidos ya pagados." error={error} />
+        <BarraPersonal rol="cocina" titulo="Cocina" subtitulo="Solo aparecen pedidos ya pagados." error={error} />
         <div className="row no-imprimir" style={{ marginBottom: 8 }}>
           <button className="btn chico" aria-pressed={sonido} onClick={() => { setSonido((s) => !s); if (!sonido) pitar() }}>
             {sonido ? 'Sonido activado' : 'Activar sonido de pedidos nuevos'}

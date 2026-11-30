@@ -270,7 +270,7 @@ export default function AdminClient() {
   const [pestana, setPestana] = useState('menu')
   return (
     <main className="personal">
-      <BarraPersonal titulo="Administración" subtitulo="Menú, mesas y códigos QR." />
+      <BarraPersonal rol="admin" titulo="Administración" subtitulo="Menú, mesas y códigos QR." />
       <div className="pestanas no-imprimir" role="group" aria-label="Secciones">
         <button className="btn" aria-pressed={pestana === 'menu'} onClick={() => setPestana('menu')}>Menú</button>
         <button className="btn" aria-pressed={pestana === 'mesas'} onClick={() => setPestana('mesas')}>Mesas y QR</button>

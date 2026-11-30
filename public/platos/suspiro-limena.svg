@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 720 720" role="img" aria-labelledby="title">
+      <title id="title">Suspiro a la limeña</title><defs>
+      <radialGradient id="fondo"><stop offset="0" stop-color="#fff3e8"/><stop offset="1" stop-color="#e6c3a6"/></radialGradient>
+      <radialGradient id="porcelana"><stop offset="0" stop-color="#fffef9"/><stop offset=".78" stop-color="#fffdf8"/><stop offset="1" stop-color="#e8e2d7"/></radialGradient>
+      <linearGradient id="vaso" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#ffffff" stop-opacity=".74"/><stop offset=".5" stop-color="#e9f3ec" stop-opacity=".24"/><stop offset="1" stop-color="#fff" stop-opacity=".65"/></linearGradient>
+      <filter id="sombra" x="-30%" y="-30%" width="160%" height="180%"><feGaussianBlur stdDeviation="10"/></filter>
+      <clipPath id="plato"><circle cx="360" cy="342" r="184"/></clipPath>
+    </defs>
+    <rect width="720" height="720" fill="url(#fondo)"/>
+    <circle cx="65" cy="93" r="38" fill="#ffffff" opacity=".22"/><circle cx="650" cy="590" r="58" fill="#fff" opacity=".17"/>
+    <circle cx="610" cy="110" r="5" fill="#d9b87f" opacity=".5"/><circle cx="100" cy="598" r="7" fill="#d9b87f" opacity=".45"/>
+    <ellipse cx="360" cy="384" rx="241" ry="238" fill="#503b23" opacity=".18" filter="url(#sombra)"/>
+    <circle cx="360" cy="342" r="232" fill="url(#porcelana)" stroke="#e7e0d5" stroke-width="6"/>
+    <circle cx="360" cy="342" r="207" fill="#fbf8f0" stroke="#f0eadf" stroke-width="3"/>
+    <g clip-path="url(#plato)"><ellipse cx="360" cy="554" rx="150" ry="27" fill="#654221" stroke="none" stroke-width="0" opacity=".14"/><path d="M248 250 Q360 282 472 250 L437 475 Q430 521 360 528 Q289 521 282 475Z" fill="url(#vaso)" stroke="#fff" stroke-width="8" stroke-linecap="round" stroke-linejoin="round" /><path d="M270 326 Q359 347 453 326 L434 470 Q430 496 360 501 Q292 496 287 470Z" fill="#a95131" stroke="none" stroke-width="0" stroke-linecap="round" stroke-linejoin="round" /><path d="M271 325 Q360 342 453 325 L448 361 Q360 382 276 360Z" fill="#e5ac55" stroke="none" stroke-width="0" stroke-linecap="round" stroke-linejoin="round" /><path d="M278 317 C285 270 331 268 350 293 C368 249 416 257 421 296 C450 278 468 299 450 325 Q364 358 276 328Z" fill="#fff0d2" stroke="#f0dfc1" stroke-width="4" stroke-linecap="round" stroke-linejoin="round" /><path d="M317 310 Q346 264 376 297 Q400 263 424 299" fill="none" stroke="#fffaf0" stroke-width="12" stroke-linecap="round" stroke-linejoin="round" /><circle cx="327" cy="294" r="3" fill="#a55b38" stroke="none" stroke-width="0" /><circle cx="374" cy="280" r="3" fill="#a55b38" stroke="none" stroke-width="0" /><circle cx="418" cy="301" r="3" fill="#a55b38" stroke="none" stroke-width="0" /><circle cx="349" cy="321" r="3" fill="#a55b38" stroke="none" stroke-width="0" /><path d="M500 390 L538 200" fill="none" stroke="#dbb65d" stroke-width="8" stroke-linecap="round" stroke-linejoin="round" /><ellipse cx="539" cy="192" rx="11" ry="19" fill="none" stroke="#dbb65d" stroke-width="7" /></g><circle cx="360" cy="342" r="184" fill="none" stroke="#eee7db" stroke-width="3"/>
+      <path d="M182 217 Q218 157 278 137" fill="none" stroke="#fff" stroke-width="8" opacity=".72" stroke-linecap="round"/>
+    </svg>

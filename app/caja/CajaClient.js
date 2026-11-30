@@ -1,5 +1,5 @@
 'use client'
-import { useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import BarraPersonal from '@/components/BarraPersonal'
 import { accionPedido, usePolling } from '@/lib/usePolling'
 import { soles } from '@/lib/format'
@@ -20,13 +20,25 @@ function Items({ items }) {
   )
 }
 
+function IconoMesa() {
+  return (
+    <svg width="30" height="30" viewBox="0 0 32 32" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+      <rect x="6" y="6" width="20" height="14" rx="3" />
+      <path d="M9 20v6m14-6v6M6 13h20" />
+    </svg>
+  )
+}
+
 export default function CajaClient() {
   const { data, error, recargar } = usePolling('/api/staff/pedidos?vista=caja', 3000)
   const { data: mesas, error: errorMesas, recargar: recargarMesas } = usePolling('/api/caja/mesas', 5000)
   const [busqueda, setBusqueda] = useState('')
   const [ocupado, setOcupado] = useState(null)
   const [mesaOcupada, setMesaOcupada] = useState(null)
+  const [mesaSeleccionada, setMesaSeleccionada] = useState(null)
   const [errorMesa, setErrorMesa] = useState('')
+  const botonCerrarMesa = useRef(null)
+  const botonOrigenMesa = useRef(null)
 
   const q = busqueda.trim().toLowerCase()
   const coincide = (p) => !q || p.codigo.toLowerCase().includes(q) || String(p.mesa) === q
@@ -56,6 +68,7 @@ export default function CajaClient() {
       })
       const cuerpo = await r.json().catch(() => ({}))
       if (!r.ok) throw new Error(cuerpo.error || 'No se pudo actualizar la mesa.')
+      setMesaSeleccionada(cuerpo)
       await recargarMesas()
     } catch (e) {
       setErrorMesa(e instanceof Error ? e.message : 'No se pudo actualizar la mesa.')
@@ -69,6 +82,23 @@ export default function CajaClient() {
     ocupada: 'Ocupada',
     limpieza_solicitada: 'Limpieza solicitada',
   }
+  const mesaModal = mesaSeleccionada
+    ? mesas?.find((mesa) => mesa.numero === mesaSeleccionada.numero) || mesaSeleccionada
+    : null
+  const numeroMesaModal = mesaModal?.numero ?? null
+
+  useEffect(() => {
+    if (numeroMesaModal === null) {
+      botonOrigenMesa.current?.focus()
+      return
+    }
+    const alPresionarTecla = (evento) => {
+      if (evento.key === 'Escape') setMesaSeleccionada(null)
+    }
+    document.addEventListener('keydown', alPresionarTecla)
+    botonCerrarMesa.current?.focus()
+    return () => document.removeEventListener('keydown', alPresionarTecla)
+  }, [numeroMesaModal])
 
   const panelMesas = (
     <>
@@ -79,41 +109,19 @@ export default function CajaClient() {
       {errorMesa && <p className="aviso" role="alert" style={{ marginBottom: 12 }}>{errorMesa}</p>}
       {mesas && mesas.length === 0 && <p className="vacio">No hay mesas activas.</p>}
       {!mesas && <p className="muted small">Cargando mesas…</p>}
-      <div className="rejilla mesas-caja">
+      <div className="mesas-caja">
         {(mesas || []).map((mesa) => (
-          <article className="mesa-caja" key={mesa.numero}>
-            <img
-              src={`/api/qr/${mesa.numero}`}
-              alt={`Código QR de la mesa ${mesa.numero}`}
-              width={144}
-              height={144}
-              loading="lazy"
-            />
-            <div className="mesa-caja-info">
-              <strong>Mesa {mesa.numero}</strong>
-              <span className={`etiqueta ${mesa.estado_limpieza === 'limpieza_solicitada' ? 'espera' : mesa.estado_limpieza === 'libre' ? 'pago' : ''}`}>
-                {estadoMesaTexto[mesa.estado_limpieza] || 'Estado desconocido'}
-              </span>
-              {mesa.estado_limpieza === 'ocupada' && (
-                <button
-                  className="btn peligro chico"
-                  disabled={mesaOcupada === mesa.numero}
-                  onClick={() => cambiarEstadoMesa(mesa, 'solicitar_limpieza')}
-                >
-                  {mesaOcupada === mesa.numero ? 'Solicitando…' : 'Solicitar limpieza'}
-                </button>
-              )}
-              {mesa.estado_limpieza === 'limpieza_solicitada' && (
-                <button
-                  className="btn ok chico"
-                  disabled={mesaOcupada === mesa.numero}
-                  onClick={() => cambiarEstadoMesa(mesa, 'liberar')}
-                >
-                  {mesaOcupada === mesa.numero ? 'Liberando…' : 'Liberar mesa'}
-                </button>
-              )}
-            </div>
-          </article>
+          <button
+            className="mesa-acceso"
+            type="button"
+            key={mesa.numero}
+            onClick={(evento) => { botonOrigenMesa.current = evento.currentTarget; setErrorMesa(''); setMesaSeleccionada(mesa) }}
+            aria-label={`Abrir mesa ${mesa.numero}, ${estadoMesaTexto[mesa.estado_limpieza] || 'estado desconocido'}, ver QR y acciones`}
+          >
+            <IconoMesa />
+            <strong>Mesa {mesa.numero}</strong>
+            <span className={`mesa-indicador ${mesa.estado_limpieza}`} aria-hidden="true" />
+          </button>
         ))}
       </div>
     </>
@@ -121,7 +129,7 @@ export default function CajaClient() {
 
   return (
     <main className="personal">
-      <BarraPersonal titulo="Caja" subtitulo="Cobra pedidos y administra las mesas." error={errorMesa || error || errorMesas} />
+      <BarraPersonal rol="caja" titulo="Caja" subtitulo="Cobra pedidos y administra las mesas." error={errorMesa || error || errorMesas} />
 
       <div className="campo" style={{ maxWidth: 360 }}>
         <label htmlFor="buscar">Buscar por código o mesa</label>
@@ -205,6 +213,44 @@ export default function CajaClient() {
         ))}
       </div>
       {panelMesas}
+
+      {mesaModal && (
+        <div className="mesa-modal-fondo" onMouseDown={(e) => { if (e.target === e.currentTarget) setMesaSeleccionada(null) }}>
+          <section className="mesa-modal" role="dialog" aria-modal="true" aria-labelledby="mesa-modal-titulo">
+            <button ref={botonCerrarMesa} className="mesa-modal-cerrar" type="button" aria-label="Cerrar" onClick={() => setMesaSeleccionada(null)}>×</button>
+            <div className="mesa-qr-imprimir">
+              <h2 id="mesa-modal-titulo">Mesa {mesaModal.numero}</h2>
+              <img src={`/api/qr/${mesaModal.numero}`} alt={`Código QR de la mesa ${mesaModal.numero}`} width={240} height={240} />
+              <p>Escanea para abrir el menú de esta mesa</p>
+            </div>
+            {errorMesa && <p className="aviso" role="alert" style={{ marginTop: 14 }}>{errorMesa}</p>}
+            <div className="mesa-modal-acciones">
+              <span className={`etiqueta ${mesaModal.estado_limpieza === 'limpieza_solicitada' ? 'espera' : mesaModal.estado_limpieza === 'libre' ? 'pago' : ''}`}>
+                {estadoMesaTexto[mesaModal.estado_limpieza] || 'Estado desconocido'}
+              </span>
+              {mesaModal.estado_limpieza === 'ocupada' && (
+                <button
+                  className="btn peligro"
+                  disabled={mesaOcupada === mesaModal.numero}
+                  onClick={() => cambiarEstadoMesa(mesaModal, 'solicitar_limpieza')}
+                >
+                  {mesaOcupada === mesaModal.numero ? 'Solicitando…' : 'Solicitar limpieza'}
+                </button>
+              )}
+              {mesaModal.estado_limpieza === 'limpieza_solicitada' && (
+                <button
+                  className="btn ok"
+                  disabled={mesaOcupada === mesaModal.numero}
+                  onClick={() => cambiarEstadoMesa(mesaModal, 'liberar')}
+                >
+                  {mesaOcupada === mesaModal.numero ? 'Liberando…' : 'Liberar mesa'}
+                </button>
+              )}
+              <button className="btn aji" type="button" onClick={() => window.print()}>Imprimir QR</button>
+            </div>
+          </section>
+        </div>
+      )}
     </main>
   )
 }

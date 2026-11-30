@@ -33,8 +33,9 @@ export default function LoginForm() {
         return
       }
       const propio = PUESTOS.find((p) => p.rol === rol).destino
-      // Solo se acepta un destino interno (empieza con una sola "/").
-      const seguro = next && next.startsWith('/') && !next.startsWith('//') ? next : propio
+      // Solo se acepta el destino interno del puesto elegido (administración puede abrir cualquiera).
+      const destinoValido = next && next.startsWith('/') && !next.startsWith('//')
+      const seguro = destinoValido && (rol === 'admin' || next === propio) ? next : propio
       router.push(seguro)
       router.refresh()
     } catch {

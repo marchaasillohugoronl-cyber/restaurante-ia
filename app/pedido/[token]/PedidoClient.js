@@ -28,6 +28,9 @@ export default function PedidoClient({ token }) {
   const [agregandoPromo, setAgregandoPromo] = useState(null)
   const [estadoPromo, setEstadoPromo] = useState('')
   const [errorPromo, setErrorPromo] = useState('')
+  const [estrellas, setEstrellas] = useState(0)
+  const [guardandoCalificacion, setGuardandoCalificacion] = useState(false)
+  const [errorCalificacion, setErrorCalificacion] = useState('')
   const idsPedido = p?.items?.map((item) => Number(item.producto_id)).filter(Number.isInteger).join(',') || ''
 
   useEffect(() => {
@@ -82,6 +85,26 @@ export default function PedidoClient({ token }) {
       await recargar()
     } finally {
       setAgregandoPromo(null)
+    }
+  }
+
+  async function calificar() {
+    if (estrellas < 1 || guardandoCalificacion) return
+    setGuardandoCalificacion(true)
+    setErrorCalificacion('')
+    try {
+      const r = await fetch(`/api/pedidos/${token}/calificar`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ estrellas }),
+      })
+      const cuerpo = await r.json().catch(() => ({}))
+      if (!r.ok) throw new Error(cuerpo.error || 'No se pudo guardar tu calificación.')
+      setPedido(cuerpo)
+    } catch (e) {
+      setErrorCalificacion(e instanceof Error ? e.message : 'No se pudo guardar tu calificación.')
+    } finally {
+      setGuardandoCalificacion(false)
     }
   }
 
@@ -153,6 +176,44 @@ export default function PedidoClient({ token }) {
           </div>
         ))}
       </div>
+
+      {p.estado === 'entregado' && (
+        <section className="calificacion-pedido" aria-labelledby="calificacion-titulo">
+          <h2 id="calificacion-titulo">¿Cómo estuvo tu pedido?</h2>
+          {p.calificacion ? (
+            <>
+              <div className="calificacion-estrellas" aria-label={`Tu calificación: ${p.calificacion} de 5 estrellas`}>
+                {[1, 2, 3, 4, 5].map((valor) => (
+                  <span className={valor <= p.calificacion ? 'seleccionada' : ''} key={valor} aria-hidden="true">★</span>
+                ))}
+              </div>
+              <p className="muted small">¡Gracias por compartir tu opinión!</p>
+            </>
+          ) : (
+            <>
+              <p className="muted small">Califica tu experiencia del 1 al 5.</p>
+              <div className="calificacion-estrellas" role="group" aria-label="Elige una calificación de estrellas">
+                {[1, 2, 3, 4, 5].map((valor) => (
+                  <button
+                    type="button"
+                    className={valor <= estrellas ? 'seleccionada' : ''}
+                    key={valor}
+                    aria-label={`${valor} ${valor === 1 ? 'estrella' : 'estrellas'}`}
+                    aria-pressed={estrellas === valor}
+                    onClick={() => setEstrellas(valor)}
+                  >
+                    ★
+                  </button>
+                ))}
+              </div>
+              {errorCalificacion && <p className="aviso" role="alert">{errorCalificacion}</p>}
+              <button type="button" className="btn aji chico" disabled={estrellas === 0 || guardandoCalificacion} onClick={calificar}>
+                {guardandoCalificacion ? 'Enviando…' : 'Enviar calificación'}
+              </button>
+            </>
+          )}
+        </section>
+      )}
 
       <h2 style={{ marginBottom: 8 }}>Tu pedido</h2>
       {p.items.map((it, i) => (

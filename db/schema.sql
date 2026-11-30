@@ -36,8 +36,11 @@ create table if not exists pedidos (
   preparacion_at timestamptz,
   listo_at timestamptz,
   entregado_at timestamptz,
-  cancelado_at timestamptz
+  cancelado_at timestamptz,
+  calificacion smallint check (calificacion between 1 and 5)
 );
+
+alter table pedidos add column if not exists calificacion smallint;
 
 -- El código corto (ej. A-23) solo puede repetirse cuando el pedido anterior ya terminó
 create unique index if not exists pedidos_codigo_activo_idx
