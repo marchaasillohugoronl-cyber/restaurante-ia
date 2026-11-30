@@ -1,7 +1,16 @@
 'use client'
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import { usePolling } from '@/lib/usePolling'
-import { soles } from '@/lib/format'
+import { emojiDe, foto, soles } from '@/lib/format'
+
+function FotoPromo({ promo }) {
+  const [fallo, setFallo] = useState(false)
+  return promo.imagen_url && !fallo ? (
+    <img src={foto(promo.imagen_url, 320)} alt="" loading="lazy" onError={() => setFallo(true)} />
+  ) : (
+    <span aria-hidden="true">{emojiDe(promo.categoria)}</span>
+  )
+}
 
 const PASOS = [
   { estados: ['pendiente_pago'], titulo: 'Paga en caja', detalle: 'Dile tu código al cajero y paga el total.' },
@@ -11,9 +20,31 @@ const PASOS = [
 ]
 
 export default function PedidoClient({ token }) {
-  const { data: p, error, recargar } = usePolling(`/api/pedidos/${token}`, 3000)
+  const { data: p, error, recargar, setData: setPedido } = usePolling(`/api/pedidos/${token}`, 3000)
   const [cancelando, setCancelando] = useState(false)
   const [errorCancelar, setErrorCancelar] = useState('')
+  const [promos, setPromos] = useState([])
+  const [cargandoPromos, setCargandoPromos] = useState(false)
+  const [agregandoPromo, setAgregandoPromo] = useState(null)
+  const [estadoPromo, setEstadoPromo] = useState('')
+  const [errorPromo, setErrorPromo] = useState('')
+  const idsPedido = p?.items?.map((item) => Number(item.producto_id)).filter(Number.isInteger).join(',') || ''
+
+  useEffect(() => {
+    if (p?.estado !== 'pendiente_pago' || !idsPedido) {
+      setPromos([])
+      setCargandoPromos(false)
+      return
+    }
+    let vigente = true
+    setCargandoPromos(true)
+    fetch(`/api/sugerencias?ids=${idsPedido}`, { cache: 'no-store' })
+      .then((r) => (r.ok ? r.json() : []))
+      .then((resultado) => { if (vigente) setPromos(resultado) })
+      .catch(() => { if (vigente) setPromos([]) })
+      .finally(() => { if (vigente) setCargandoPromos(false) })
+    return () => { vigente = false }
+  }, [p?.estado, idsPedido])
 
   async function cancelar() {
     if (!confirm('¿Cancelar este pedido?')) return
@@ -27,6 +58,30 @@ export default function PedidoClient({ token }) {
       setErrorCancelar('Sin conexión. Intenta de nuevo.')
     } finally {
       setCancelando(false)
+    }
+  }
+
+  async function agregarPromo(promo) {
+    if (agregandoPromo !== null) return
+    setAgregandoPromo(promo.id)
+    setEstadoPromo('')
+    setErrorPromo('')
+    try {
+      const r = await fetch(`/api/pedidos/${token}/agregar`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ productoId: promo.id }),
+      })
+      const cuerpo = await r.json().catch(() => ({}))
+      if (!r.ok) throw new Error(cuerpo.error || 'No se pudo agregar al pedido.')
+      setPedido(cuerpo)
+      setPromos((actuales) => actuales.filter((item) => item.id !== promo.id))
+      setEstadoPromo(`Agregado. Nuevo total a pagar en caja: ${soles(cuerpo.total)}.`)
+    } catch (e) {
+      setErrorPromo(e instanceof Error ? e.message : 'No se pudo agregar al pedido. Intenta de nuevo.')
+      await recargar()
+    } finally {
+      setAgregandoPromo(null)
     }
   }
 
@@ -101,11 +156,42 @@ export default function PedidoClient({ token }) {
 
       <h2 style={{ marginBottom: 8 }}>Tu pedido</h2>
       {p.items.map((it, i) => (
-        <div className="resumen-linea" key={i}>
+        <div className="resumen-linea" key={`${it.producto_id}-${i}`}>
           <span>{it.cantidad} × {it.nombre}</span>
         </div>
       ))}
       {p.nota && <p className="muted small" style={{ marginTop: 10 }}>Nota: {p.nota}</p>}
+
+      {p.estado === 'pendiente_pago' && (
+        <section className="promos-pedido" aria-label="Promos para agregar">
+          {estadoPromo && <p className="promo-estado" role="status" aria-live="polite">{estadoPromo}</p>}
+          {errorPromo && <p className="aviso" role="alert">{errorPromo}</p>}
+          {promos.length > 0 ? (
+            <div className="promos-lista">
+              {promos.map((promo) => (
+                <article className="promo-pedido" key={promo.id}>
+                  <div className="promo-pedido-foto"><FotoPromo promo={promo} /></div>
+                  <div className="promo-pedido-info">
+                    <strong>{promo.nombre}</strong>
+                    <span className="muted small">{promo.motivo}</span>
+                    <strong className="precio">{soles(promo.precio)}</strong>
+                  </div>
+                  <button
+                    className="promo-agregar"
+                    disabled={agregandoPromo !== null}
+                    onClick={() => agregarPromo(promo)}
+                  >
+                    {agregandoPromo === promo.id ? 'Agregando…' : <><span aria-hidden="true">＋</span> Agregar</>}
+                  </button>
+                </article>
+              ))}
+            </div>
+          ) : (
+            <p className="muted small">{cargandoPromos ? 'Buscando opciones para tu pedido…' : 'No hay extras disponibles por ahora.'}</p>
+          )}
+        </section>
+      )}
+
       {error && <p className="muted small" style={{ marginTop: 12 }}>{error}</p>}
     </main>
   )

@@ -22,8 +22,11 @@ function Items({ items }) {
 
 export default function CajaClient() {
   const { data, error, recargar } = usePolling('/api/staff/pedidos?vista=caja', 3000)
+  const { data: mesas, error: errorMesas, recargar: recargarMesas } = usePolling('/api/caja/mesas', 5000)
   const [busqueda, setBusqueda] = useState('')
   const [ocupado, setOcupado] = useState(null)
+  const [mesaOcupada, setMesaOcupada] = useState(null)
+  const [errorMesa, setErrorMesa] = useState('')
 
   const q = busqueda.trim().toLowerCase()
   const coincide = (p) => !q || p.codigo.toLowerCase().includes(q) || String(p.mesa) === q
@@ -38,9 +41,87 @@ export default function CajaClient() {
     setOcupado(null)
   }
 
+  async function cambiarEstadoMesa(mesa, accion) {
+    const pregunta = accion === 'solicitar_limpieza'
+      ? `¿El cliente ya se retiró de la mesa ${mesa.numero}? Se solicitará su limpieza.`
+      : `¿El personal confirmó que terminó de limpiar la mesa ${mesa.numero}?`
+    if (!confirm(pregunta)) return
+    setMesaOcupada(mesa.numero)
+    setErrorMesa('')
+    try {
+      const r = await fetch('/api/caja/mesas', {
+        method: 'PATCH',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ numero: mesa.numero, accion }),
+      })
+      const cuerpo = await r.json().catch(() => ({}))
+      if (!r.ok) throw new Error(cuerpo.error || 'No se pudo actualizar la mesa.')
+      await recargarMesas()
+    } catch (e) {
+      setErrorMesa(e instanceof Error ? e.message : 'No se pudo actualizar la mesa.')
+    } finally {
+      setMesaOcupada(null)
+    }
+  }
+
+  const estadoMesaTexto = {
+    libre: 'Libre',
+    ocupada: 'Ocupada',
+    limpieza_solicitada: 'Limpieza solicitada',
+  }
+
+  const panelMesas = (
+    <>
+      <div className="seccion-titulo">
+        <h2>Mesas y códigos QR</h2>
+        {mesas && <span className="etiqueta">{mesas.length}</span>}
+      </div>
+      {errorMesa && <p className="aviso" role="alert" style={{ marginBottom: 12 }}>{errorMesa}</p>}
+      {mesas && mesas.length === 0 && <p className="vacio">No hay mesas activas.</p>}
+      {!mesas && <p className="muted small">Cargando mesas…</p>}
+      <div className="rejilla mesas-caja">
+        {(mesas || []).map((mesa) => (
+          <article className="mesa-caja" key={mesa.numero}>
+            <img
+              src={`/api/qr/${mesa.numero}`}
+              alt={`Código QR de la mesa ${mesa.numero}`}
+              width={144}
+              height={144}
+              loading="lazy"
+            />
+            <div className="mesa-caja-info">
+              <strong>Mesa {mesa.numero}</strong>
+              <span className={`etiqueta ${mesa.estado_limpieza === 'limpieza_solicitada' ? 'espera' : mesa.estado_limpieza === 'libre' ? 'pago' : ''}`}>
+                {estadoMesaTexto[mesa.estado_limpieza] || 'Estado desconocido'}
+              </span>
+              {mesa.estado_limpieza === 'ocupada' && (
+                <button
+                  className="btn peligro chico"
+                  disabled={mesaOcupada === mesa.numero}
+                  onClick={() => cambiarEstadoMesa(mesa, 'solicitar_limpieza')}
+                >
+                  {mesaOcupada === mesa.numero ? 'Solicitando…' : 'Solicitar limpieza'}
+                </button>
+              )}
+              {mesa.estado_limpieza === 'limpieza_solicitada' && (
+                <button
+                  className="btn ok chico"
+                  disabled={mesaOcupada === mesa.numero}
+                  onClick={() => cambiarEstadoMesa(mesa, 'liberar')}
+                >
+                  {mesaOcupada === mesa.numero ? 'Liberando…' : 'Liberar mesa'}
+                </button>
+              )}
+            </div>
+          </article>
+        ))}
+      </div>
+    </>
+  )
+
   return (
     <main className="personal">
-      <BarraPersonal titulo="Caja" subtitulo="Cobra el total antes de que el pedido pase a cocina." error={error} />
+      <BarraPersonal titulo="Caja" subtitulo="Cobra pedidos y administra las mesas." error={errorMesa || error || errorMesas} />
 
       <div className="campo" style={{ maxWidth: 360 }}>
         <label htmlFor="buscar">Buscar por código o mesa</label>
@@ -123,6 +204,7 @@ export default function CajaClient() {
           </article>
         ))}
       </div>
+      {panelMesas}
     </main>
   )
 }

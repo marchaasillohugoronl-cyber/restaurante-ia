@@ -50,6 +50,8 @@ En `.env.local` define `AUTH_SECRET` (una frase larga) y un PIN por puesto: `PIN
 ### 5. Mesas y QR
 Entra a `/admin` → **Mesas y QR**, elige cuántas mesas tienes e imprime los códigos. Cada QR apunta a la dirección desde la que abriste el panel, así que imprímelos cuando ya tengas tu dominio definitivo (por ejemplo en Vercel).
 
+En `/caja` también se muestran los QR y el estado de cada mesa. Cuando el cajero confirma que el cliente se retiró, solicita la limpieza; cuando el personal confirma que terminó, libera la mesa. Para habilitar este estado en una base de datos existente, vuelve a ejecutar `npm run db:setup`.
+
 ## Estructura
 
 ```

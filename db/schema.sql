@@ -4,8 +4,11 @@
 
 create table if not exists mesas (
   numero int primary key,
-  activa boolean not null default true
+  activa boolean not null default true,
+  estado_limpieza text not null default 'libre'
 );
+
+alter table mesas add column if not exists estado_limpieza text not null default 'libre';
 
 create table if not exists productos (
   id serial primary key,

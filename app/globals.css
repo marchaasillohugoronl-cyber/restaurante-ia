@@ -162,6 +162,25 @@ textarea.input { min-height: 70px; resize: vertical; }
 
 .resumen-linea { display: flex; justify-content: space-between; gap: 12px; padding: 10px 0; border-bottom: 1px solid var(--borde); }
 .total-grande { display: flex; justify-content: space-between; font-size: 1.4rem; font-weight: 800; padding: 14px 0; }
+.promos-pedido { display: grid; gap: 10px; margin: 24px 0; padding-top: 18px; border-top: 1px solid var(--borde); }
+.promos-lista { display: grid; }
+.promo-pedido { display: grid; grid-template-columns: 54px minmax(0, 1fr) auto; align-items: center; gap: 10px; padding: 12px 0; border-bottom: 1px solid var(--borde); }
+.promo-pedido:last-child { border-bottom: 0; }
+.promo-pedido-foto { display: grid; width: 54px; height: 54px; place-items: center; overflow: hidden; border-radius: 9px; background: #ece9dd; font-size: 1.7rem; }
+.promo-pedido-foto img { width: 100%; height: 100%; object-fit: cover; }
+.promo-pedido-info { display: grid; min-width: 0; gap: 3px; }
+.promo-pedido-info > strong:first-child { overflow-wrap: anywhere; }
+.promo-pedido-info .precio { color: var(--aji-fuerte); }
+.promo-agregar { display: inline-flex; align-items: center; justify-content: center; gap: 3px; min-width: 72px; min-height: 44px; padding: 4px 0 4px 6px; border: 0; background: transparent; color: var(--aji-fuerte); font-size: .875rem; font-weight: 750; white-space: nowrap; }
+.promo-agregar span { font-size: 1.15rem; }
+.promo-agregar:hover:not(:disabled) { color: var(--tinta); }
+.promo-agregar:disabled { opacity: .55; cursor: wait; }
+.promo-estado { color: #14573a; font-weight: 700; }
+@media (max-width: 380px) {
+  .promo-pedido { grid-template-columns: 48px minmax(0, 1fr) auto; gap: 8px; }
+  .promo-pedido-foto { width: 48px; height: 48px; }
+  .promo-agregar { min-width: 68px; font-size: .8rem; }
+}
 
 /* ---------- Ticket de pedido (lo más reconocible de la app) ---------- */
 .ticket {
@@ -282,6 +301,16 @@ textarea.input { min-height: 70px; resize: vertical; }
 .mesa-qr { background: #fff; border: 1px solid var(--borde); border-radius: 12px; padding: 12px; text-align: center; break-inside: avoid; }
 .mesa-qr img { width: 100%; max-width: 220px; height: auto; }
 .mesa-qr .num { font-size: 1.6rem; font-weight: 900; }
+.mesas-caja { margin-bottom: 18px; }
+.mesa-caja { display: grid; grid-template-columns: 112px minmax(0, 1fr); align-items: center; gap: 12px; padding: 12px; border: 1px solid var(--borde); border-radius: 12px; background: var(--tarjeta); }
+.mesa-caja > img { display: block; width: 112px; height: 112px; object-fit: contain; }
+.mesa-caja-info { display: grid; justify-items: start; gap: 8px; min-width: 0; }
+.mesa-caja-info > strong { font-size: 1.15rem; }
+.mesa-caja-info .btn { max-width: 100%; }
+@media (max-width: 380px) {
+  .mesa-caja { grid-template-columns: 88px minmax(0, 1fr); gap: 8px; padding: 9px; }
+  .mesa-caja > img { width: 88px; height: 88px; }
+}
 
 @media print {
   .no-imprimir { display: none !important; }
