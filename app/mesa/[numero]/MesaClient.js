@@ -41,6 +41,7 @@ export default function MesaClient({ mesa }) {
   const [errorMenu, setErrorMenu] = useState('')
   const [carrito, setCarrito] = useState({}) // { [id]: { cantidad, sugerido } }
   const [vista, setVista] = useState('menu')
+  const [avisoMesaVisible, setAvisoMesaVisible] = useState(false)
   const [sugeridos, setSugeridos] = useState([])
   const [nota, setNota] = useState('')
   const [enviando, setEnviando] = useState(false)
@@ -70,6 +71,16 @@ export default function MesaClient({ mesa }) {
       document.getElementById(origenDetalle.current)?.focus()
     }
   }, [seleccionado])
+
+  useEffect(() => {
+    if (vista !== 'resumen') {
+      setAvisoMesaVisible(false)
+      return
+    }
+    setAvisoMesaVisible(true)
+    const temporizador = window.setTimeout(() => setAvisoMesaVisible(false), 2000)
+    return () => window.clearTimeout(temporizador)
+  }, [vista])
 
   function abrirDetalle(plato, evento) {
     origenDetalle.current = evento.currentTarget.id
@@ -242,6 +253,17 @@ export default function MesaClient({ mesa }) {
             <p className={styles.confirmacion} role="status">{cantidad > 0 ? `${cantidad} ${cantidad === 1 ? 'unidad agregada' : 'unidades agregadas'} · ${soles(cantidad * seleccionado.precio)}` : 'Elige ahora. Paga en caja al confirmar.'}</p>
           </div>
         </article>
+        {cantidadTotal > 0 && (
+          <div className={`barra-pedido ${styles.barraPedidoDetalle}`}>
+            <button
+              className="btn aji ancho"
+              onClick={() => { setSeleccionado(null); setVista('resumen') }}
+            >
+              <span>Ver pedido ({cantidadTotal})</span>
+              <span>{soles(total)}</span>
+            </button>
+          </div>
+        )}
       </main>
     )
   }
@@ -249,9 +271,13 @@ export default function MesaClient({ mesa }) {
   if (vista === 'resumen') {
     return (
       <main className={`${styles.cliente} cliente`}>
+        {avisoMesaVisible && (
+          <div className={styles.avisoMesa} role="status" aria-live="polite">
+            Mesa {mesa}. Pagas en caja antes de que lo preparemos.
+          </div>
+        )}
         <button className="btn chico" onClick={() => setVista('menu')}>Seguir eligiendo</button>
-        <h1 style={{ margin: '16px 0 6px' }}>Tu pedido</h1>
-        <p className="muted">Mesa {mesa}. Pagas en caja antes de que lo preparemos.</p>
+        <h1 style={{ margin: '16px 0 6px' }}>Tu pedido · Mesa: {mesa}</h1>
 
         {lineas.length === 0 && <p className="vacio" style={{ marginTop: 24 }}>Tu pedido está vacío. Vuelve a la carta para elegir algo rico.</p>}
         <div style={{ marginTop: 12 }}>
@@ -271,11 +297,14 @@ export default function MesaClient({ mesa }) {
 
         {sugeridos.filter((s) => !carrito[s.id]).slice(0, 2).map((s) => (
           <div className="sugerencia" key={s.id} style={{ marginTop: 14 }}>
-            <strong>¿Te agregamos {s.nombre}?</strong>
-            <div className="muted small">{s.motivo}</div>
-            <div className="row between">
-              <span className="precio">{soles(s.precio)}</span>
-              <button className="btn chico aji" onClick={() => sumar(s.id, true)}>Agregar</button>
+            <div className={styles.sugerenciaFoto}><Imagen plato={s} tamano={160} /></div>
+            <div className={styles.sugerenciaInfo}>
+              <strong>¿Te agregamos {s.nombre}?</strong>
+              <div className="muted small">{s.motivo}</div>
+              <div className="row between">
+                <span className="precio">{soles(s.precio)}</span>
+                <button className="btn chico aji" onClick={() => sumar(s.id, true)}>Agregar</button>
+              </div>
             </div>
           </div>
         ))}
@@ -474,9 +503,34 @@ export default function MesaClient({ mesa }) {
             {enviandoIA && <p className={styles.mensajeAsistente} role="status">Estoy revisando la carta…</p>}
           </div>
           {conversacionIA.length === 0 && (
-            <div className={styles.preguntasIA}>
-              <button type="button" disabled={enviandoIA} onClick={() => enviarConsulta('¿Qué me recomiendas de la carta?')}>¿Qué me recomiendas?</button>
-              <button type="button" disabled={enviandoIA} onClick={() => enviarConsulta('Busco una opción económica')}>Algo económico</button>
+            <div className={styles.iniciosIA}>
+              <p>Empieza con una opción:</p>
+              <div className={styles.preguntasIA} role="group" aria-label="Inicios de conversación">
+                <button
+                  type="button"
+                  disabled={enviandoIA}
+                  onClick={() => enviarConsulta('Ayúdame a elegir un plato. Pregúntame primero por mis gustos o presupuesto y luego recomiéndame hasta 3 productos reales de la carta con sus precios exactos. No inventes ingredientes ni alérgenos.')}
+                >
+                  Ayúdame a elegir
+                </button>
+                <button
+                  type="button"
+                  disabled={enviandoIA}
+                  onClick={() => enviarConsulta('Dime los 3 productos de menor precio del catálogo, ordenados de menor a mayor. Incluye el nombre y el precio exacto de cada uno.')}
+                >
+                  Los más económicos
+                </button>
+                {porCategoria.map(([categoria]) => (
+                  <button
+                    key={categoria}
+                    type="button"
+                    disabled={enviandoIA}
+                    onClick={() => enviarConsulta(`Muéstrame hasta 5 productos reales de la categoría "${categoria}" con su nombre y precio exacto.`)}
+                  >
+                    {categoria}
+                  </button>
+                ))}
+              </div>
             </div>
           )}
           {errorIA && <p className={styles.errorAsistente} role="alert">{errorIA}</p>}

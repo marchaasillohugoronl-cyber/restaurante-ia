@@ -50,6 +50,7 @@
 .cliente :global(.contador span) { min-width: 25px; }
 .cliente :global(.barra-pedido) { z-index: 5; background: linear-gradient(to top, #090909 75%, transparent); padding-top: 24px; }
 .cliente :global(.barra-pedido .btn) { max-width: 516px; min-height: 58px; border-radius: 14px; box-shadow: 0 6px 30px #0005; }
+.cliente :global(.barra-pedido).barraPedidoDetalle { bottom: 0; }
 .volver { display: flex; align-items: center; gap: 10px; background: none; border: 0; color: var(--aji); font-size: 1.8rem; padding: 0 8px 0 0; min-height: 44px; }
 .volver span { font-size: 1rem; }
 .detalle { display: grid; grid-template-columns: 1fr; gap: 36px; align-items: center; margin-top: 20px; }
@@ -63,14 +64,29 @@
 .detallePrecio strong { font-size: 1.5rem; color: var(--aji); }
 .detalleInfo :global(.btn.ancho) { min-height: 54px; }
 .confirmacion { color: var(--suave); text-align: center; margin-top: 14px; font-size: .875rem; min-height: 42px; }
-.cliente :global(.resumen-linea) { padding: 20px 0; flex-wrap: wrap; }
+.cliente :global(.resumen-linea) { padding: 12px 0; flex-wrap: wrap; }
 .cliente :global(.resumen-linea > .row) { margin-left: auto; }
-.cliente :global(.sugerencia) { background: #242316; border: 1px solid #58512a; }
+.cliente :global(.sugerencia) {
+  display: grid;
+  grid-template-columns: 100px minmax(0, 1fr);
+  gap: 0;
+  overflow: hidden;
+  padding: 0;
+  border: 1px solid #58512a;
+  border-radius: 0;
+  background: #242316;
+}
+.sugerenciaFoto { position: relative; min-height: 120px; overflow: hidden; background: radial-gradient(ellipse at center, #383522, #1c1d17); }
+.sugerenciaFoto :global(.foto) { position: absolute; inset: 0; display: grid; width: 100%; height: 100%; place-items: center; object-fit: cover; font-size: 2.8rem; }
+.sugerenciaInfo { display: flex; min-width: 0; flex-direction: column; justify-content: center; gap: 4px; padding: 12px; }
+.sugerenciaInfo > strong { line-height: 1.25; overflow-wrap: anywhere; }
+.sugerenciaInfo :global(.precio) { color: var(--aji); }
 .cliente :global(.input) { background: var(--tarjeta); color: var(--tinta); border-width: 1px; }
 .cliente :global(.input:focus) { border-color: var(--aji); outline: 2px solid var(--aji); outline-offset: 2px; }
 .cliente :global(.total-grande) { padding: 24px 0; color: var(--aji); }
 .cliente :global(.aviso) { background: #382027; border-color: #98606c; color: #ffdce2; }
 .cliente :global(.vacio .btn) { margin-top: 16px; }
+.avisoMesa { position: fixed; z-index: 15; top: calc(12px + env(safe-area-inset-top)); left: 50%; width: min(520px, calc(100vw - 32px)); padding: 12px 16px; transform: translateX(-50%); border: 1px solid var(--aji); background: var(--aji); color: #17170d; box-shadow: 0 8px 24px #0008; font-size: .9rem; font-weight: 750; }
 @media (max-width: 720px) {
   .cliente { padding: 14px 18px 120px; }
   .lista { grid-template-columns: 1fr; gap: 0; }
@@ -245,6 +261,7 @@
 .bienvenidaIA, .mensajeCliente, .mensajeAsistente { width: fit-content; max-width: 88%; padding: 10px 12px; border-radius: 14px; font-size: .9rem; line-height: 1.45; white-space: pre-wrap; overflow-wrap: anywhere; }
 .bienvenidaIA, .mensajeAsistente { align-self: flex-start; border: 1px solid var(--borde); background: var(--tarjeta); color: var(--tinta); }
 .mensajeCliente { align-self: flex-end; background: var(--aji); color: #17170d; }
+.iniciosIA > p { padding: 0 14px 7px; color: var(--suave); font-size: .78rem; font-weight: 650; }
 .preguntasIA { display: flex; gap: 8px; overflow-x: auto; padding: 0 14px 12px; }
 .preguntasIA button { flex: none; min-height: 36px; padding: 6px 10px; border: 1px solid var(--borde); border-radius: 999px; background: var(--tarjeta); color: var(--tinta); font-size: .8rem; }
 .preguntasIA button:hover:not(:disabled) { border-color: var(--aji); color: var(--aji); }
